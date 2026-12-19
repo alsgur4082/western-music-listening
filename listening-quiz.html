@@ -88,7 +88,6 @@ function answer(k){
   if(answered)return;answered=true;
   const ok=opts[k]===cur,btns=[...$("opts").querySelectorAll("button")];
   btns.forEach((b,i)=>{b.disabled=true;if(opts[i]===cur)b.classList.add("right");else if(i===k)b.classList.add("wrong")});
-  const ko=PIECES[cur][4];
   if(ok){right++;$("fb").className="fb good";$("fb").innerHTML="<strong>맞았습니다</strong>"}
   else{
     wrong++;missed.set(cur,(missed.get(cur)||0)+1);
@@ -96,7 +95,7 @@ function answer(k){
     $("fb").className="fb bad";$("fb").innerHTML=`<strong>틀렸습니다. 정답은 ${opts.indexOf(cur)+1}번</strong>`;
   }
   const line=document.createElement("span");
-  line.textContent=(ko?ko+". ":"")+(ok?"":"이 곡은 세 문제 뒤에 다시 나옵니다.");
+  line.textContent=(ok?"":"이 곡은 세 문제 뒤에 다시 나옵니다.");
   $("fb").append(line);
   $("stage").classList.add("open");
   $("bNext").hidden=false;$("bNext").textContent=queue.length?"다음 곡":"결과 보기";$("bNext").focus();

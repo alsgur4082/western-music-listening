@@ -53,7 +53,7 @@ select{font:inherit;font-size:.9rem;padding:6px}
 
 <script src="pieces.js"></script>
 <script>
-const GROUP={P:"피아노 독주",C:"피아노+관현악",V:"바이올린",S:"느린 관현악·소품",L:"큰 관현악",D:"춤곡·가벼운 곡",O:"성악"};
+const GROUP={P:"Solo piano",C:"Piano + orchestra",V:"Violin",S:"Slow orchestral / short piece",L:"Large orchestra",D:"Dance / light piece",O:"Vocal"};
 const $=id=>document.getElementById(id);
 const starts=i=>[].concat(PIECES[i][1]);
 console.assert(PIECES.length===58&&CUES.length===58,"곡과 단서는 각각 58개");
@@ -74,7 +74,7 @@ function show(i,play){
   const p=PIECES[cur];
   rows[cur].setAttribute("aria-current","true");
   $("title").textContent=`${cur+1}. ${p[3]}`;
-  $("sub").textContent=[p[4],GROUP[p[2]]].filter(Boolean).join(" / ");
+  $("sub").textContent=GROUP[p[2]];
   $("cue").textContent=CUES[cur][0];
   if(ready)player[play?"loadVideoById":"cueVideoById"]({videoId:p[0],startSeconds:starts(cur)[0]});
   if(play){
