@@ -20,6 +20,9 @@
 .rev p{margin:0 0 6px;font:1rem/1.45 var(--serif)}
 .rev .a{color:var(--ok);font-weight:600}
 .rev .y{color:var(--velvet)}
+.exp{font:.88rem/1.45 var(--sans);color:var(--mute);margin:4px 2px 2px 16px}
+.exp.y{color:var(--ok)}
+.rev .exp{font:.86rem/1.45 var(--sans);margin:3px 0 3px 0}
 .score{font:600 2.4rem var(--serif);margin:6px 0}
 .flag{font-size:.84rem;color:var(--velvet);margin-top:6px}
 </style>
@@ -27,13 +30,15 @@
 <body>
 <main>
   <h1>기출 모의시험</h1>
-  <p class="lead">과거 시험지(23-1~24-2)의 영어 4지선다 문항을 그대로 풉니다. 듣기 문항은 제외했습니다. <a href="listening-quiz.html">듣기 퀴즈</a> · <a href="listening-list.html">58곡 듣기</a></p>
+  <p class="lead">과거 시험지(23-1~24-2) 기출 210문항과, 수업 발언·PPT·학습 문서에서 뽑은 예상문제 214문항을 영어 4지선다로 풉니다. 푼 뒤에 선지마다 왜 맞고 틀린지 나옵니다. 듣기 문항은 제외했습니다. <a href="listening-quiz.html">듣기 퀴즈</a> · <a href="listening-list.html">58곡 듣기</a></p>
 
   <section id="setup">
     <div class="cfg">
       <fieldset><legend>시험 범위</legend>
-        <label><input type="radio" name="part" value="F" checked> 기말 문항 <span id="nF"></span></label>
-        <label><input type="radio" name="part" value="M"> 중간 문항 <span id="nM"></span></label>
+        <label><input type="radio" name="part" value="FX" checked> 기말 대비: 기말 기출 + 예상문제 <span id="nFX"></span></label>
+        <label><input type="radio" name="part" value="F"> 기말 기출만 <span id="nF"></span></label>
+        <label><input type="radio" name="part" value="X"> 예상문제만 (수업 발언·PPT·자료 기반) <span id="nX"></span></label>
+        <label><input type="radio" name="part" value="M"> 중간 기출 <span id="nM"></span></label>
         <label><input type="radio" name="part" value="A"> 전부 <span id="nA"></span></label>
       </fieldset>
       <fieldset><legend>문항 수</legend>
@@ -43,7 +48,7 @@
       </fieldset>
     </div>
     <button class="go" id="start">시작</button>
-    <p class="warn">정답은 시험지에 인쇄된 답입니다. 시험지 자체에 오류가 있는 문항은 푼 뒤에 메모가 나옵니다.</p>
+    <p class="warn">기출 정답은 시험지에 인쇄된 답입니다. 시험지에 오류가 있는 문항은 푼 뒤에 메모가 나옵니다. 중간 기출 해설은 학습 문서가 기말 범위만 다뤄서 대부분 일반 지식 기반입니다. 예상문제는 학습 문서와 전사본이 근거입니다.</p>
   </section>
 
   <section id="run" hidden>
@@ -69,10 +74,11 @@
 <script>
 const $=id=>document.getElementById(id);
 const PART={M:"중간",F:"기말"};
+const label=q=>q.part==="X"?`예상문제 ${q.ch}장${q.src?" · "+q.src:""}${q.ref?" · §"+q.ref:""}`:`${q.exam} ${PART[q.part]} Q${q.n}${q.ref?" · §"+q.ref:""}`;
 const fmt=a=>a.join(" · ");
 let pool=[],cur=0,right=0,answered=false,wrongs=[];
-function inScope(p){return QUESTIONS.filter(q=>p==="A"||q.part===p)}
-["F","M","A"].forEach(p=>$("n"+p).textContent=`(${inScope(p).length}문항)`);
+function inScope(p){return QUESTIONS.filter(q=>p==="A"||p.includes(q.part))}
+["FX","F","X","M","A"].forEach(p=>$("n"+p).textContent=`(${inScope(p).length}문항)`);
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function begin(list){
   pool=list;cur=0;right=0;wrongs=[];
@@ -89,7 +95,7 @@ function show(){
   const q=pool[cur];answered=false;
   $("pos").textContent=cur+1;$("right").textContent=right;
   $("prog").style.width=(cur/pool.length*100)+"%";
-  $("src").textContent=`${q.exam} ${PART[q.part]} Q${q.n}`;
+  $("src").textContent=label(q);
   $("stem").textContent=q.stem||"";
   $("fb").textContent="";$("fb").className="fb";$("next").hidden=true;
   const ol=$("opts");ol.textContent="";
@@ -110,6 +116,7 @@ function answer(k){
   $("fb").className="fb "+(ok?"good":"bad");
   $("fb").innerHTML=ok?"<strong>맞았습니다</strong>":`<strong>틀렸습니다. 정답은 ${fmt(q.ans)}번</strong>`;
   if(q.note){const s=document.createElement("span");s.className="flag";s.textContent=q.note;$("fb").append(s)}
+  if(q.exp)[...$("opts").children].forEach((li,i)=>{const d=document.createElement("div");d.className="exp"+(keys.includes(i)?" y":"");d.textContent=q.exp[i];li.append(d)});
   $("next").hidden=false;$("next").focus();
 }
 $("next").onclick=()=>{
@@ -123,9 +130,10 @@ function finish(){
   const box=$("missed");box.textContent="";
   wrongs.forEach(q=>{
     const d=document.createElement("div");d.className="rev";
-    const h=document.createElement("p");h.textContent=`[${q.exam} ${PART[q.part]} Q${q.n}] ${q.stem}`;
+    const h=document.createElement("p");h.textContent=`[${label(q)}] ${q.stem}`;
     const a=document.createElement("p");a.className="a";a.textContent="정답: "+q.ans.map(i=>`${i}) ${q.opts[i-1]}`).join("  /  ");
     d.append(h,a);
+    if(q.exp)q.opts.forEach((o,i)=>{const e=document.createElement("p");e.className="exp"+(q.ans.includes(i+1)?" y":"");e.textContent=`${i+1}) ${o} — ${q.exp[i]}`;d.append(e)});
     if(q.note){const f=document.createElement("p");f.className="flag";f.textContent=q.note;d.append(f)}
     box.append(d);
   });
